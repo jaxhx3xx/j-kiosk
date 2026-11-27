@@ -19,7 +19,21 @@ public class StartScreen extends JPanel {
         logoJ.setHorizontalAlignment(SwingConstants.CENTER);
         logoJ.setBounds(0, 0, 40, 40);
         logoBox.add(logoJ);
+
         add(logoBox);
+        // ----- 숨은 관리자 입구: 로고를 5번 누르면 관리자 로그인 창 -----
+        logoBox.addMouseListener(new MouseAdapter() {
+            private int clickCount = 0;
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                clickCount = clickCount + 1;
+                if (clickCount >= 5) {
+                    clickCount = 0;
+                    new AdminLoginDialog(frame).setVisible(true);
+                }
+            }
+        });
 
         JLabel logoText = Theme.label("J의 카페", Theme.bold(22), Theme.TEXT);
         logoText.setBounds(82, 48, 200, 40);

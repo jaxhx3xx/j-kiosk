@@ -22,7 +22,7 @@ public class MenuDao {
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, categoryId);
-            try (ResultSet rs = ps.executeQuery()) {
+            try (ResultSet rs = ps.executeQuery()) { // SELECT SQL 문을 실행하고, 조회 결과를 ResultSet 객체로 반환
                 while (rs.next()) {
                     list.add(new Menu(
                             rs.getInt("menu_id"),
