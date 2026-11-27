@@ -24,3 +24,12 @@ INSERT INTO menu (category_id, name, price, sold_out) VALUES
 (3, '치즈케이크',        4800, FALSE),
 (3, '크로플',            3500, FALSE),
 (3, '초코칩 쿠키',       2000, FALSE);
+
+
+-- 관리자 계정 (아이디: admin / 비밀번호: jkiosk1234)
+-- password_hash = SHA-256(salt + 비밀번호)
+INSERT INTO admin (login_id, password_hash, salt, name) VALUES
+('admin',
+ 'ac5801470c10fe4496dc93dd41d538f8fe86f30970b39455a4e804b64491b519',
+ '1a99990fc0112d09ff15046cc0b7e010',
+ '관리자');

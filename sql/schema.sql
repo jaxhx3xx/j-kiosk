@@ -1,6 +1,6 @@
 -- =========================================
 --  J의 키오스크 - DB 스키마 (MySQL 8)
---  테이블 4개 / 3NF
+--  테이블 5개 / 3NF
 --  * 장바구니는 Java 메모리(List)에서 관리, 결제 시 orders + order_item 저장
 --  * 실행하면 DB를 지우고 처음부터 다시 만듦 (주문 데이터도 삭제됨)
 -- =========================================
@@ -48,6 +48,15 @@ CREATE TABLE order_item (
     price         INT NOT NULL,
     FOREIGN KEY (order_id) REFERENCES orders(order_id),
     FOREIGN KEY (menu_id)  REFERENCES menu(menu_id)
+);
+-- 5. 관리자 (관리자 로그인용)
+--    비밀번호는 그대로 저장하지 않고 SHA-256(솔트 + 비밀번호)으로 암호화한 값만 저장
+CREATE TABLE admin (
+    admin_id       INT AUTO_INCREMENT PRIMARY KEY,
+    login_id       VARCHAR(30) NOT NULL UNIQUE,   -- 로그인 아이디 (중복 불가)
+    password_hash  CHAR(64) NOT NULL,             -- 암호화된 비밀번호 (64글자)
+    salt           CHAR(32) NOT NULL,             -- 암호화에 섞는 랜덤 글자 (32글자)
+    name           VARCHAR(30) NOT NULL           -- 관리자 이름 (화면에 표시)
 );
 
 -- 주문 총액은 저장하지 않고 계산
