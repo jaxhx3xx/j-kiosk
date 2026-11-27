@@ -4,55 +4,103 @@ import org.jkiosk.model.Admin;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
-// 관리자 창 (키오스크와 따로 뜨는 창)
-// 위: 제목 + 관리자 이름 + 로그아웃 / 가운데: 탭 (주문 내역, 메뉴 관리)
+// 관리자 창 (키오스크와 따로 뜨는 창, 1000 x 720)
+// 위: 헤더 / 그 아래: 탭 (주문 내역, 메뉴 관리) / 나머지: 탭 내용
 public class AdminFrame extends JFrame {
+
+    private final CardLayout cardLayout = new CardLayout();
+    private final JPanel pages = new JPanel(cardLayout);  // 탭 내용을 카드처럼 바꿔 끼움
+
+    private final OrderHistoryPanel orderPanel;
+    private final MenuManagePanel menuPanel;
+
+    private final JLabel[] tabLabels = new JLabel[2];  // 탭 글씨
+    private final JPanel[] tabLines = new JPanel[2];   // 탭 아래 파란 선
 
     public AdminFrame(Admin admin) {
         setTitle("J의 키오스크 - 관리자");
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);  // 이 창만 닫힘 (키오스크는 계속 켜져 있음)
-        setLayout(new BorderLayout());
+        setResizable(false);
 
-        // ----- 위쪽 바: 제목 + 관리자 이름 + 로그아웃 -----
-        JPanel topBar = new JPanel(null);
-        topBar.setBackground(Theme.WHITE);
-        topBar.setPreferredSize(new Dimension(1000, 64));
-        topBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.LINE));  // 아래쪽 선
+        JPanel root = new JPanel(null);
+        root.setBackground(Theme.WHITE);
+        root.setPreferredSize(new Dimension(1000, 720));
 
-        JLabel title = Theme.label("관리자 페이지", Theme.bold(20), Theme.TEXT);
-        title.setBounds(24, 0, 300, 64);
-        topBar.add(title);
+        // ----- 헤더 -----
+        root.add(new AdminHeader(admin, this));
 
-        // "관리자 (admin) 님"
-        JLabel nameLabel = Theme.label(admin.getName() + " (" + admin.getLoginId() + ") 님",
-                Theme.regular(15), Theme.SUB_TEXT);
-        nameLabel.setHorizontalAlignment(SwingConstants.RIGHT);
-        nameLabel.setBounds(560, 0, 290, 64);
-        topBar.add(nameLabel);
+        // ----- 탭 (키오스크 카테고리 탭과 같은 모양) -----
+        String[] tabNames = {"주문 내역", "메뉴 관리"};
+        int x = 24;
+        for (int i = 0; i < tabNames.length; i++) {
+            JLabel tab = Theme.label(tabNames[i], Theme.bold(17), Theme.TAB_GRAY);
+            int width = tab.getPreferredSize().width;
+            tab.setBounds(x, 82, width, 26);
+            tab.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        JButton logoutButton = Theme.secondaryButton("로그아웃");
-        logoutButton.setFont(Theme.bold(15));
-        logoutButton.setBounds(866, 12, 110, 40);
-        logoutButton.addActionListener(e -> dispose());  // 로그아웃 = 관리자 창 닫기
-        topBar.add(logoutButton);
+            final int index = i;  // 클릭 코드 안에서 쓰려면 final이어야 함
+            tab.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    showTab(index);
+                }
+            });
+            root.add(tab);
+            tabLabels[i] = tab;
 
-        add(topBar, BorderLayout.NORTH);
+            JPanel line = new JPanel();
+            line.setBackground(Theme.BLUE);
+            line.setBounds(x, 117, width, 3);
+            root.add(line);
+            tabLines[i] = line;
 
-        // ----- 가운데: 탭 -----
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(Theme.bold(16));
+            x = x + width + 28;
+        }
 
-        tabs.addTab("주문 내역", new OrderHistoryPanel());
+        // 탭 아래 회색 선 (파란 선이 위에 보이도록 나중에 add)
+        JPanel divider = new JPanel();
+        divider.setBackground(Theme.LINE);
+        divider.setBounds(0, 119, 1000, 1);
+        root.add(divider);
 
-        // 메뉴 관리는 다음 단계에서 만들 예정
-        JLabel menuTemp = Theme.label("메뉴 관리 (만드는 중)", Theme.bold(20), Theme.SUB_TEXT);
-        menuTemp.setHorizontalAlignment(SwingConstants.CENTER);
-        tabs.addTab("메뉴 관리", menuTemp);
+        // ----- 탭 내용 -----
+        orderPanel = new OrderHistoryPanel();
+        menuPanel = new MenuManagePanel(this);
 
-        add(tabs, BorderLayout.CENTER);
+        pages.setBounds(0, 120, 1000, 600);
+        pages.add(orderPanel, "orders");
+        pages.add(menuPanel, "menus");
+        root.add(pages);
 
-        setSize(1000, 700);
+        setContentPane(root);
+        pack();
         setLocationRelativeTo(null);  // 모니터 가운데
+
+        showTab(0);  // 처음엔 주문 내역
+    }
+
+    // 탭 바꾸기 (바꿀 때마다 DB에서 새로 불러옴)
+    private void showTab(int index) {
+        for (int i = 0; i < tabLabels.length; i++) {
+            boolean selected = (i == index);
+
+            if (selected) {
+                tabLabels[i].setForeground(Theme.TEXT);
+            } else {
+                tabLabels[i].setForeground(Theme.TAB_GRAY);
+            }
+            tabLines[i].setVisible(selected);
+        }
+
+        if (index == 0) {
+            orderPanel.refresh();
+            cardLayout.show(pages, "orders");
+        } else {
+            menuPanel.refresh();
+            cardLayout.show(pages, "menus");
+        }
     }
 }

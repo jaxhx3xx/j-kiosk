@@ -170,7 +170,7 @@ public class OrderDao {
     // - 담은 순서(order_item_id)대로 정렬
     // =====================================================================
     public List<OrderDetail> findItems(int orderId) throws SQLException {
-        String sql = "SELECT m.name AS menu_name, c.name AS category_name, "
+        String sql = "SELECT m.menu_id, m.name AS menu_name, c.name AS category_name, "
                 + "       i.temp, i.size, i.shot, i.syrup, i.quantity, i.price "
                 + "FROM order_item i "
                 + "JOIN menu m ON i.menu_id = m.menu_id "
@@ -187,6 +187,7 @@ public class OrderDao {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new OrderDetail(
+                            rs.getInt("menu_id"),
                             rs.getString("menu_name"),
                             rs.getString("category_name"),
                             rs.getString("temp"),     // NULL이면 null

@@ -13,7 +13,6 @@ public class AdminLoginDialog extends JDialog {
 
     private static final int MAX_FAIL = 5;       // 연속으로 틀릴 수 있는 횟수
     private static final int LOCK_SECONDS = 30;  // 잠금 시간 (초)
-    private static final Color ERROR_RED = new Color(0xF04452);
 
     // static: 창을 닫았다 다시 열어도 틀린 횟수와 잠금이 유지되도록
     private static int failCount = 0;
@@ -30,46 +29,60 @@ public class AdminLoginDialog extends JDialog {
         setLayout(null);
         getContentPane().setBackground(Theme.WHITE);
 
+        // ----- 로고 -----
+        RoundPanel logoBox = new RoundPanel(Theme.BLUE, 12);
+        logoBox.setBounds(32, 32, 44, 44);
+
+        JLabel logoJ = Theme.label("J", Theme.bold(22), Theme.WHITE);
+        logoJ.setHorizontalAlignment(SwingConstants.CENTER);
+        logoJ.setBounds(0, 0, 44, 44);
+        logoBox.add(logoJ);
+        add(logoBox);
+
         // ----- 제목 -----
         JLabel title = Theme.label("관리자 로그인", Theme.bold(24), Theme.TEXT);
-        title.setBounds(32, 28, 336, 34);
+        title.setBounds(32, 92, 336, 34);
         add(title);
 
         JLabel subTitle = Theme.label("관리자 계정으로 로그인해 주세요", Theme.regular(14), Theme.SUB_TEXT);
-        subTitle.setBounds(32, 64, 336, 20);
+        subTitle.setBounds(32, 128, 336, 20);
         add(subTitle);
 
         // ----- 아이디 입력칸 -----
         idField = new JTextField();
-        idField.setFont(Theme.regular(16));
+        Theme.styleInput(idField, Theme.regular(16));
         idField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "아이디");  // 빈칸일 때 회색 안내 글씨
-        idField.putClientProperty(FlatClientProperties.STYLE, "arc: 16");
-        idField.setBounds(32, 104, 336, 48);
+        idField.setBounds(32, 172, 336, 52);
         add(idField);
 
         // ----- 비밀번호 입력칸 (입력하면 ●●●로 보임) -----
         passwordField = new JPasswordField();
-        passwordField.setFont(Theme.regular(16));
+        Theme.styleInput(passwordField, Theme.regular(16));
         passwordField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "비밀번호");
-        passwordField.putClientProperty(FlatClientProperties.STYLE, "arc: 16");
-        passwordField.setBounds(32, 164, 336, 48);
+        passwordField.setBounds(32, 234, 336, 52);
         add(passwordField);
 
         // ----- 오류 메시지 (빨간 글씨) -----
-        messageLabel = Theme.label("", Theme.regular(13), ERROR_RED);
-        messageLabel.setBounds(32, 218, 336, 20);
+        messageLabel = Theme.label("", Theme.regular(13), Theme.RED);
+        messageLabel.setBounds(32, 294, 336, 20);
         add(messageLabel);
 
         // ----- 로그인 버튼 -----
         JButton loginButton = Theme.primaryButton("로그인");
-        loginButton.setBounds(32, 246, 336, 56);
+        loginButton.setBounds(32, 324, 336, 56);
         loginButton.addActionListener(e -> tryLogin());
         add(loginButton);
 
         getRootPane().setDefaultButton(loginButton);  // Enter 키를 눌러도 로그인
 
+        // ----- 아래 안내 -----
+        JLabel note = Theme.label("5번 틀리면 30초 동안 로그인이 잠겨요", Theme.regular(12), Theme.TAB_GRAY);
+        note.setHorizontalAlignment(SwingConstants.CENTER);
+        note.setBounds(32, 394, 336, 18);
+        add(note);
+
         // ----- 창 크기 -----
-        getContentPane().setPreferredSize(new Dimension(400, 334));
+        getContentPane().setPreferredSize(new Dimension(400, 444));
         pack();
         setResizable(false);
         setLocationRelativeTo(owner);  // 키오스크 창 가운데에 띄움

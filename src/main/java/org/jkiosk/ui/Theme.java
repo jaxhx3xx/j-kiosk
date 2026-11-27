@@ -20,7 +20,8 @@ public class Theme {
     public static final Color BADGE_BG = new Color(0xEAF3FE);    // 연한 파랑 배지 배경
     public static final Color DISABLED_BG = new Color(0xF2F4F6); // 비활성 버튼 배경
     public static final Color WHITE = Color.WHITE;
-
+    public static final Color RED = new Color(0xF04452);         // 오류 글씨, 품절
+    public static final Color RED_BG = new Color(0xFEECEE);      // 연한 빨강 배경
     // ===== 글꼴 =====
     // 피그마는 Noto Sans KR이지만, 윈도우에 기본으로 있는 맑은 고딕을 사용
     public static final String FONT_NAME = "Malgun Gothic";
@@ -64,7 +65,27 @@ public class Theme {
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return button;
     }
+    // ===== 흰 바탕 + 회색 테두리 버튼 (관리자 화면의 작은 버튼) =====
+    public static JButton outlineButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(regular(14));
+        button.setForeground(BUTTON_TEXT);
+        button.setBackground(WHITE);
+        button.putClientProperty(FlatClientProperties.STYLE,
+                "arc: 20; borderColor: #E5E8EC; focusWidth: 0; innerFocusWidth: 0");
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return button;
+    }
 
+    // ===== 입력칸 모양 (연한 회색 바탕, 누르면 흰 바탕 + 파란 테두리) =====
+    public static void styleInput(JTextField field, Font font) {
+        field.setFont(font);
+        field.setMargin(new Insets(0, 14, 0, 14));  // 글씨 양옆 여백
+        field.putClientProperty(FlatClientProperties.STYLE,
+                "arc: 24; background: #F5F7FA; focusedBackground: #FFFFFF; "
+                        + "borderColor: #F5F7FA; focusedBorderColor: #3182F6; "
+                        + "borderWidth: 2; focusWidth: 0; innerFocusWidth: 0");
+    }
     // ===== 메뉴 이미지 불러오기 =====
     // images/menu/1.png 처럼 menu_id 번호로 저장한 파일
     public static ImageIcon menuImage(int menuId, int size) {
