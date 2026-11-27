@@ -10,6 +10,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import org.jkiosk.model.OrderDetail;
+import org.jkiosk.model.OrderSummary;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 // orders, order_item 테이블에 주문을 저장하는 클래스
 // - save(): 주문 저장 (orders 1줄 + order_item 여러 줄)
 // - getWaitingNumber(): 대기번호 계산
@@ -115,5 +122,82 @@ public class OrderDao {
                 return String.format("A-%03d", number);
             }
         }
+    }
+
+    // =====================================================================
+    // [관리자] 날짜별 주문 목록
+    // - orders와 order_item을 JOIN해서 주문마다 수량, 금액을 합침 (GROUP BY + SUM)
+    // - ROW_NUMBER(): 그날 주문을 순서대로 1, 2, 3... 번호 매기기 = 대기번호
+    // - 최신 주문이 위로 오게 정렬
+    // =====================================================================
+    public List<OrderSummary> findByDate(LocalDate date) throws SQLException {
+        String sql = "SELECT o.order_id, o.order_time, o.order_type, o.pay_method, "
+                + "       ROW_NUMBER() OVER (ORDER BY o.order_id) AS waiting_number, "
+                + "       SUM(i.quantity) AS item_count, "
+                + "       SUM(i.price * i.quantity) AS total_price "
+                + "FROM orders o "
+                + "JOIN order_item i ON o.order_id = i.order_id "
+                + "WHERE DATE(o.order_time) = ? "
+                + "GROUP BY o.order_id, o.order_time, o.order_type, o.pay_method "
+                + "ORDER BY o.order_id DESC";
+
+        List<OrderSummary> list = new ArrayList<>();
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, date.toString());  // "2026-11-27" 형식
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new OrderSummary(
+                            rs.getInt("order_id"),
+                            rs.getInt("waiting_number"),
+                            rs.getTimestamp("order_time").toLocalDateTime(),  // DB 시간 → Java 시간
+                            rs.getString("order_type"),
+                            rs.getString("pay_method"),
+                            rs.getInt("item_count"),
+                            rs.getInt("total_price")));
+                }
+            }
+        }
+        return list;
+    }
+
+    // =====================================================================
+    // [관리자] 주문 상세 (주문 하나에 담긴 메뉴들)
+    // - order_item에는 메뉴 번호만 있어서, menu와 JOIN해서 메뉴 이름을
+    // - menu에는 카테고리 번호만 있어서, category와 JOIN해서 카테고리 이름을 가져옴
+    // - 담은 순서(order_item_id)대로 정렬
+    // =====================================================================
+    public List<OrderDetail> findItems(int orderId) throws SQLException {
+        String sql = "SELECT m.name AS menu_name, c.name AS category_name, "
+                + "       i.temp, i.size, i.shot, i.syrup, i.quantity, i.price "
+                + "FROM order_item i "
+                + "JOIN menu m ON i.menu_id = m.menu_id "
+                + "JOIN category c ON m.category_id = c.category_id "
+                + "WHERE i.order_id = ? "
+                + "ORDER BY i.order_item_id";
+
+        List<OrderDetail> list = new ArrayList<>();
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new OrderDetail(
+                            rs.getString("menu_name"),
+                            rs.getString("category_name"),
+                            rs.getString("temp"),     // NULL이면 null
+                            rs.getString("size"),
+                            rs.getInt("shot"),
+                            rs.getString("syrup"),
+                            rs.getInt("quantity"),
+                            rs.getInt("price")));
+                }
+            }
+        }
+        return list;
     }
 }

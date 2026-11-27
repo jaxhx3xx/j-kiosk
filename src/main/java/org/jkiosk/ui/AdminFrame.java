@@ -6,7 +6,7 @@ import javax.swing.*;
 import java.awt.*;
 
 // 관리자 창 (키오스크와 따로 뜨는 창)
-// 다음 단계에서 가운데에 "주문 내역", "메뉴 관리" 탭을 넣을 예정
+// 위: 제목 + 관리자 이름 + 로그아웃 / 가운데: 탭 (주문 내역, 메뉴 관리)
 public class AdminFrame extends JFrame {
 
     public AdminFrame(Admin admin) {
@@ -39,15 +39,18 @@ public class AdminFrame extends JFrame {
 
         add(topBar, BorderLayout.NORTH);
 
-        // ----- 가운데 (다음 단계에서 탭으로 바꿀 자리) -----
-        JPanel center = new JPanel(new BorderLayout());
-        center.setBackground(Theme.LIGHT_BG);
+        // ----- 가운데: 탭 -----
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.setFont(Theme.bold(16));
 
-        JLabel temp = Theme.label("주문 내역, 메뉴 관리 (만드는 중)", Theme.bold(20), Theme.SUB_TEXT);
-        temp.setHorizontalAlignment(SwingConstants.CENTER);
-        center.add(temp, BorderLayout.CENTER);
+        tabs.addTab("주문 내역", new OrderHistoryPanel());
 
-        add(center, BorderLayout.CENTER);
+        // 메뉴 관리는 다음 단계에서 만들 예정
+        JLabel menuTemp = Theme.label("메뉴 관리 (만드는 중)", Theme.bold(20), Theme.SUB_TEXT);
+        menuTemp.setHorizontalAlignment(SwingConstants.CENTER);
+        tabs.addTab("메뉴 관리", menuTemp);
+
+        add(tabs, BorderLayout.CENTER);
 
         setSize(1000, 700);
         setLocationRelativeTo(null);  // 모니터 가운데
