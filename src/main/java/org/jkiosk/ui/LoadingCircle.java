@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 // 빙글빙글 도는 로딩 원 (13 결제 중 화면). 크기 140 x 140
+// Timer 로 각도를 조금씩 바꾸면서 다시 그려서 도는 것처럼 보이게 함
 public class LoadingCircle extends JPanel {
 
     private int angle = 0;      // 지금 파란 부분의 각도

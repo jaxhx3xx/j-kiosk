@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 // 결제 수단 한 칸 (아이콘 + 이름 + 설명 + 오른쪽 동그라미). 크기 492 x 88
+// PaymentScreen 에 카드 / 현금 두 개가 있고, 고르면 연한 파랑 + 파란 테두리 + 라디오 켜짐
 public class PayMethodCard extends RoundPanel {
 
     private final RoundPanel iconBox;

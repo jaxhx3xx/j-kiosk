@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 
 // [관리자] 주문 목록의 카드 하나. 크기 440 x 68
 // 왼쪽: 대기번호 + 시간 / 가운데: 매장·포장, 카드·현금 칩 / 오른쪽: 금액 + 수량
+// 보여주는 값은 전부 OrderSummary (OrderDao.findByDate 의 결과 한 줄)
 public class OrderCard extends RoundPanel {
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");

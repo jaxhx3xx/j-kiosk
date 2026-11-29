@@ -2,7 +2,18 @@ package org.jkiosk.model;
 
 import java.util.Objects;
 
+// =====================================================================
 // 장바구니에 담긴 메뉴 한 줄 (결제하면 order_item 테이블 한 줄이 됨)
+//
+// [CartItem → order_item 칸 연결]  (OrderDao.save() 에서 INSERT)
+//   menu.getMenuId() → menu_id
+//   temp             → temp
+//   size             → size
+//   shot             → shot
+//   syrup            → syrup
+//   quantity         → quantity
+//   getUnitPrice()   → price  (옵션 추가금 포함 1개 가격)
+// =====================================================================
 public class CartItem {
 
     public static final int OPTION_PRICE = 500;  // 라지, 샷 1개, 시럽 추가금
@@ -14,6 +25,7 @@ public class CartItem {
     private final String syrup;  // "VANILLA", "HAZELNUT", "CARAMEL" (없으면 null)
     private int quantity;        // 수량
 
+    // OptionSheet 에서 "담기" 를 누르면 고른 옵션으로 만들어짐
     public CartItem(Menu menu, String temp, String size, int shot, String syrup, int quantity) {
         this.menu = menu;
         this.temp = temp;
@@ -24,6 +36,7 @@ public class CartItem {
     }
 
     // 옵션 추가금까지 포함한 1개 가격 (order_item.price에 저장할 값)
+    // 예) 아메리카노 2000 + 라지 500 + 샷 2개 1000 + 시럽 500 = 4000
     public int getUnitPrice() {
         int price = menu.getPrice();
 
@@ -74,6 +87,7 @@ public class CartItem {
     }
 
     // DB 값 → 한글 이름
+    // static: 객체 없이 CartItem.syrupName("VANILLA") 처럼 바로 부를 수 있음 (OrderDetail 에서도 사용)
     public static String syrupName(String syrup) {
         if ("VANILLA".equals(syrup)) {
             return "바닐라";
@@ -86,6 +100,7 @@ public class CartItem {
         }
     }
 
+    // getter: 밖에서 값을 읽기만 할 수 있게 해주는 메서드
     public Menu getMenu() { return menu; }
     public String getTemp() { return temp; }
     public String getSize() { return size; }
@@ -93,6 +108,7 @@ public class CartItem {
     public String getSyrup() { return syrup; }
     public int getQuantity() { return quantity; }
 
+    // 수량만 바꿀 수 있음 (장바구니 화면의 + / - 버튼, 같은 메뉴를 또 담을 때)
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }

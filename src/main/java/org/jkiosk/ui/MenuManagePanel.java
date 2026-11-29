@@ -11,6 +11,11 @@ import java.util.List;
 // [관리자] 메뉴 관리 탭 (1000 x 600)
 // 메뉴 카드 4 x 3, 카드마다 품절 켜기/끄기, 가격 바꾸기 (DB에 UPDATE)
 // 바꾼 내용은 키오스크에서 메뉴 탭을 다시 누르면 반영됨
+//
+// [DB 사용]
+// - 목록   : MenuDao.findAllForAdmin() → menu JOIN category (카테고리 이름까지)
+// - 품절   : MenuDao.updateSoldOut()   → UPDATE menu SET sold_out = ? WHERE menu_id = ?
+// - 가격   : MenuDao.updatePrice()     → UPDATE menu SET price = ? WHERE menu_id = ?
 public class MenuManagePanel extends JPanel {
 
     private final JFrame owner;  // 가격 변경 팝업을 띄울 창
@@ -62,6 +67,7 @@ public class MenuManagePanel extends JPanel {
     public void refresh() {
         List<AdminMenu> menus;
         try {
+            // [DB] SELECT ... FROM menu m JOIN category c ON m.category_id = c.category_id
             menus = menuDao.findAllForAdmin();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -105,13 +111,14 @@ public class MenuManagePanel extends JPanel {
     // 카드의 "품절로 변경" / "판매 재개"
     public void toggleSoldOut(AdminMenu menu) {
         try {
+            // [DB] UPDATE menu SET sold_out = ? WHERE menu_id = ?
             menuDao.updateSoldOut(menu.getMenuId(), !menu.isSoldOut());  // 지금과 반대로
         } catch (SQLException e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "품절 상태를 바꾸지 못했어요.\n" + e.getMessage());
             return;
         }
-        refresh();
+        refresh();  // 바뀐 상태로 카드 다시 그리기 (DB 에서 다시 읽음)
     }
 
     // 카드의 "가격 변경"
@@ -125,6 +132,7 @@ public class MenuManagePanel extends JPanel {
         }
 
         try {
+            // [DB] UPDATE menu SET price = ? WHERE menu_id = ?
             menuDao.updatePrice(menu.getMenuId(), newPrice);
         } catch (SQLException e) {
             e.printStackTrace();

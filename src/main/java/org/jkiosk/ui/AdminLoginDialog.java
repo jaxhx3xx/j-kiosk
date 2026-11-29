@@ -8,7 +8,14 @@ import javax.swing.*;
 import java.awt.*;
 import java.sql.SQLException;
 
+// =====================================================================
 // 관리자 로그인 창 (시작 화면 로고를 5번 누르면 열림)
+//
+// [DB 사용] AdminDao.login() → SELECT ... FROM admin WHERE login_id = ?
+//           비밀번호는 SHA-256 + 솔트 해시끼리 비교 (PasswordUtil)
+// [보안]   5번 연속 틀리면 30초 동안 로그인 잠금
+//           아이디/비밀번호 중 뭐가 틀렸는지 알려주지 않음
+// =====================================================================
 public class AdminLoginDialog extends JDialog {
 
     private static final int MAX_FAIL = 5;       // 연속으로 틀릴 수 있는 횟수
@@ -111,6 +118,8 @@ public class AdminLoginDialog extends JDialog {
         // 3. DB에서 확인
         Admin admin;
         try {
+            // [DB] SELECT ... FROM admin WHERE login_id = ? → 해시 비교
+            //      맞으면 Admin 객체, 틀리면 null
             admin = adminDao.login(loginId, password);
         } catch (SQLException e) {
             e.printStackTrace();

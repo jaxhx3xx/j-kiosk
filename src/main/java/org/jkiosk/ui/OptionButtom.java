@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 // 옵션 버튼. 선택되면 연한 파랑 + 파란 테두리, 아니면 흰색 + 회색 테두리
+// OptionSheet 의 HOT/ICE, 레귤러/라지, 시럽 버튼에 사용
 public class OptionButtom extends RoundPanel {
 
     private final JLabel titleLabel;

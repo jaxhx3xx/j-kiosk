@@ -8,7 +8,11 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+// =====================================================================
 // 08 장바구니 화면
+// 장바구니(Cart)는 DB 가 아니라 메모리에 있어서 이 화면에서는 DB 를 쓰지 않음
+// 수량 + / -, 삭제, 전체 삭제 → 결제하기 → 11 결제 수단 화면
+// =====================================================================
 public class CartScreen extends JPanel {
 
     private static final int ROW_HEIGHT = 113;  // 담은 메뉴 한 줄의 높이

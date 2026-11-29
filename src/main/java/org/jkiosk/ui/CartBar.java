@@ -7,6 +7,7 @@ import java.awt.event.MouseEvent;
 
 // 메뉴 화면 맨 아래 장바구니 바
 // 담은 게 없으면 회색 "담은 메뉴가 없어요", 있으면 파란 "장바구니 보기 + 금액"
+// 개수와 금액은 MenuScreen.updateCartBar() 가 update(개수, 금액) 로 넣어줌
 public class CartBar extends JPanel {
 
     private final RoundPanel button;

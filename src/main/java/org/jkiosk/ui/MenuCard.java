@@ -8,6 +8,9 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 // 메뉴 카드 하나 (이미지 + 이름 + 가격). 크기 242 x 262
+// 값은 Menu (menu 테이블 한 줄)에서 가져옴
+// - sold_out 이 true 면 반투명 막 + "품절" 표시 + 눌러도 옵션 창이 안 열림
+// - 장바구니에 담긴 메뉴면 파란 테두리
 public class MenuCard extends RoundPanel {
 
     // inCart: 장바구니에 담긴 메뉴면 true (파란 테두리)

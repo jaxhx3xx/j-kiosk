@@ -15,7 +15,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+// =====================================================================
 // 03~05 메뉴 화면 (카테고리 탭 + 메뉴 카드 + 장바구니 바 + 옵션 창)
+//
+// [DB 사용]
+// - 탭 만들기     : CategoryDao.findAll()          → SELECT ... FROM category
+// - 탭 누를 때마다: MenuDao.findByCategory(번호)   → SELECT ... FROM menu WHERE category_id = ?
+//   → 탭을 누를 때마다 DB 에서 새로 읽어서, 관리자가 바꾼 품절/가격이 바로 반영됨
+// =====================================================================
 public class MenuScreen extends JPanel {
 
     private final KioskFrame frame;
@@ -26,6 +33,7 @@ public class MenuScreen extends JPanel {
     private final JLabel categoryCount;  // "4개"
     private final JPanel menuArea;       // 메뉴 카드들이 들어가는 곳
 
+    // DB 담당 객체 (SQL 은 이 안에 있음)
     private final CategoryDao categoryDao = new CategoryDao();
     private final MenuDao menuDao = new MenuDao();
 
@@ -109,6 +117,7 @@ public class MenuScreen extends JPanel {
     // DB에서 카테고리 목록 읽기
     private void loadCategories() {
         try {
+            // [DB] SELECT category_id, name FROM category ORDER BY category_id
             categories = categoryDao.findAll();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -152,6 +161,7 @@ public class MenuScreen extends JPanel {
         Category category = categories.get(index);
         List<Menu> menus;
         try {
+            // [DB] SELECT ... FROM menu WHERE category_id = ? ORDER BY menu_id
             menus = menuDao.findByCategory(category.getCategoryId());
         } catch (SQLException e) {
             e.printStackTrace();
@@ -208,7 +218,7 @@ public class MenuScreen extends JPanel {
 
     // 옵션 창에서 "담기"를 누르면
     public void addToCart(CartItem item) {
-        frame.getCart().add(item);
+        frame.getCart().add(item);  // DB 가 아니라 메모리 장바구니에 담기
         closeOptionSheet();
         updateCartBar();
         showCategory(currentIndex);  // 담은 메뉴 카드에 파란 테두리 표시

@@ -4,7 +4,11 @@ import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+// =====================================================================
 // 01 시작 화면 (피그마 좌표 그대로 배치)
+// - 화면 아무 데나 / "주문 시작하기" → 02 매장·포장 선택
+// - 왼쪽 위 로고를 5번 누르면 → 관리자 로그인 창 (손님은 모르는 숨은 입구)
+// =====================================================================
 public class StartScreen extends JPanel {
 
     public StartScreen(KioskFrame frame) {

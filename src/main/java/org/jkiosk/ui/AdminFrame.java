@@ -9,6 +9,8 @@ import java.awt.event.MouseEvent;
 
 // 관리자 창 (키오스크와 따로 뜨는 창, 1000 x 720)
 // 위: 헤더 / 그 아래: 탭 (주문 내역, 메뉴 관리) / 나머지: 탭 내용
+// 로그인에 성공한 관리자(Admin) 정보를 받아서 만들어짐 (AdminLoginDialog → new AdminFrame(admin))
+// 키오스크 창은 그대로 둔 채로 관리자 창만 따로 열림
 public class AdminFrame extends JFrame {
 
     private final CardLayout cardLayout = new CardLayout();

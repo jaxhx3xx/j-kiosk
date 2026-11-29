@@ -8,8 +8,15 @@ import javax.swing.*;
 import java.awt.*;
 import java.sql.SQLException;
 
+// =====================================================================
 // [관리자] 비밀번호 변경 팝업
 // 지금 비밀번호 확인 → 새 비밀번호 규칙 검사 → DB에 저장
+//
+// [DB 사용] AdminDao.changePassword()
+//   SELECT password_hash, salt FROM admin WHERE admin_id = ?   (지금 비밀번호 확인)
+//   UPDATE admin SET password_hash = ?, salt = ? WHERE admin_id = ? (새 솔트 + 새 해시)
+// 바꾸면 AdminHeader 가 로그아웃시킴 → 새 비밀번호로 다시 로그인
+// =====================================================================
 public class PasswordChangeDialog extends JDialog {
 
     private final Admin admin;
@@ -123,6 +130,7 @@ public class PasswordChangeDialog extends JDialog {
         // 6. DB에서 지금 비밀번호 확인 후 변경
         boolean success;
         try {
+            // [DB] 로그인한 관리자 번호(admin_id)로 지금 비밀번호 확인 → 맞으면 UPDATE
             success = adminDao.changePassword(admin.getAdminId(), current, newPassword);
         } catch (SQLException e) {
             e.printStackTrace();

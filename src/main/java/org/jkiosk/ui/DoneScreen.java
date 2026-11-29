@@ -4,7 +4,10 @@ import org.jkiosk.model.Cart;
 
 import javax.swing.*;
 
+// =====================================================================
 // 14 주문 완료 화면 (대기번호 + 주문 정보, 10초 뒤 처음 화면으로)
+// 대기번호는 PayingScreen 이 DB 에서 계산해서 넘겨줌 (OrderDao.getWaitingNumber)
+// =====================================================================
 public class DoneScreen extends JPanel {
 
     private final KioskFrame frame;

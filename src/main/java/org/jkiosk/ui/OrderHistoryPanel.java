@@ -18,6 +18,12 @@ import java.util.Locale;
 
 // [관리자] 주문 내역 탭 (1000 x 600)
 // 위: 날짜 고르기 + 그날 요약 / 왼쪽: 주문 카드 목록 / 오른쪽: 고른 주문의 상세
+//
+// [DB 사용]
+// - 왼쪽 목록  : OrderDao.findByDate(날짜)
+//               → orders JOIN order_item + GROUP BY + SUM + ROW_NUMBER (대기번호, 수량, 금액)
+// - 오른쪽 상세: OrderDao.findItems(주문번호)
+//               → order_item JOIN menu JOIN category (메뉴 이름, 카테고리 이름, 옵션)
 public class OrderHistoryPanel extends JPanel {
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -25,7 +31,7 @@ public class OrderHistoryPanel extends JPanel {
     private static final int CARD_GAP = 8;      // 카드 사이 간격
     private static final int ITEM_HEIGHT = 72;  // 상세 메뉴 한 줄 높이
 
-    private final OrderDao orderDao = new OrderDao();
+    private final OrderDao orderDao = new OrderDao();  // 주문 조회 담당 (SQL 은 이 안에)
 
     private LocalDate currentDate = LocalDate.now();        // 지금 보고 있는 날짜
     private List<OrderSummary> orders = new ArrayList<>();  // 지금 목록에 있는 주문들
@@ -191,6 +197,8 @@ public class OrderHistoryPanel extends JPanel {
 
         // 2. DB에서 주문 목록 읽기
         try {
+            // [DB] orders JOIN order_item + GROUP BY + SUM + ROW_NUMBER
+            //      → 주문마다 대기번호, 총 수량, 총 금액
             orders = orderDao.findByDate(currentDate);
         } catch (SQLException e) {
             e.printStackTrace();
@@ -214,7 +222,7 @@ public class OrderHistoryPanel extends JPanel {
 
             listPanel.add(card);
             cards.add(card);
-            totalSales = totalSales + order.getTotalPrice();
+            totalSales = totalSales + order.getTotalPrice();  // 그날 매출 = 주문 총액들의 합
         }
 
         // 목록 전체 높이를 알려줘야 스크롤이 생김
@@ -251,6 +259,8 @@ public class OrderHistoryPanel extends JPanel {
 
         List<OrderDetail> items;
         try {
+            // [DB] order_item JOIN menu JOIN category WHERE order_id = ?
+            //      → 이 주문에 담긴 메뉴들 (이름, 카테고리, 옵션, 주문 당시 가격)
             items = orderDao.findItems(order.getOrderId());
         } catch (SQLException e) {
             e.printStackTrace();

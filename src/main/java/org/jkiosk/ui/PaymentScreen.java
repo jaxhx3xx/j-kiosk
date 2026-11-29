@@ -4,7 +4,10 @@ import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+// =====================================================================
 // 11 결제 수단 선택 화면 (카드 / 현금)
+// 고른 값("CARD" / "CASH")은 결제할 때 orders.pay_method 칸에 저장됨
+// =====================================================================
 public class PaymentScreen extends JPanel {
 
     private final KioskFrame frame;

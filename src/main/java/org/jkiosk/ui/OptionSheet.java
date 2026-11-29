@@ -13,6 +13,9 @@ import java.util.Objects;
 
 // 06 옵션 선택 창
 // 화면 전체를 어둡게 덮고, 아래에서 흰 창이 올라온 모양
+// 고른 옵션은 CartItem 으로 만들어 장바구니에 담김
+// → 결제할 때 order_item 의 temp / size / shot / syrup / quantity / price 칸이 됨
+// 디저트(category_id 3)는 옵션 없이 수량만 고름
 public class OptionSheet extends JPanel {
 
     private static final int DESSERT_CATEGORY_ID = 3;  // 디저트는 옵션 없음 (category 테이블의 3번)

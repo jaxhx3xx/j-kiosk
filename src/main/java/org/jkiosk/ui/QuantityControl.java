@@ -6,6 +6,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 // 수량 조절 ( −  1  + ). 크기 102 x 32
+// OptionSheet(샷 추가 개수, 담기 전 수량)와 CartScreen(장바구니 수량)에서 같이 사용
+// 정한 값은 결제할 때 order_item.shot / order_item.quantity 칸에 저장됨
 public class QuantityControl extends JPanel {
 
     private int value;        // 지금 숫자

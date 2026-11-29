@@ -3,9 +3,15 @@ package org.jkiosk.model;
 import java.util.ArrayList;
 import java.util.List;
 
+// =====================================================================
 // 장바구니. DB가 아니라 메모리(List)에만 있다가, 결제할 때 DB에 저장함
+// → 담았다 뺐다 하는 동안은 DB 를 건드리지 않음
+// → 결제 완료 순간 OrderDao.save() 가 orders 1줄 + order_item 여러 줄로 저장
+// KioskFrame 이 장바구니를 하나 가지고 있고, 처음 화면으로 돌아가면 clear() 로 비움
+// =====================================================================
 public class Cart {
 
+    // 담긴 메뉴 목록 (한 칸 = CartItem 하나 = 나중에 order_item 한 줄)
     private final List<CartItem> items = new ArrayList<>();
 
     // 담기: 같은 메뉴 + 같은 옵션이 이미 있으면 수량만 더하기
@@ -19,14 +25,17 @@ public class Cart {
         items.add(newItem);
     }
 
+    // 빼기: 장바구니 화면에서 X(삭제) 버튼
     public void remove(CartItem item) {
         items.remove(item);
     }
 
+    // 전부 비우기: 처음 화면으로 돌아갈 때 (KioskFrame.goHome)
     public void clear() {
         items.clear();
     }
 
+    // 담긴 메뉴 목록 (장바구니 화면 그릴 때, 결제 저장할 때 사용)
     public List<CartItem> getItems() {
         return items;
     }

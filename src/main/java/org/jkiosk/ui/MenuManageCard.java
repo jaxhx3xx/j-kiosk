@@ -7,6 +7,8 @@ import javax.swing.*;
 
 // [관리자] 메뉴 관리 카드 하나. 크기 226 x 140
 // 위: 그림 + 카테고리/이름/가격 + 상태 / 아래: 품절 버튼, 가격 변경 버튼
+// 버튼을 누르면 직접 DB 를 건드리지 않고 MenuManagePanel 에 부탁함
+// (toggleSoldOut / changePrice → 거기서 MenuDao 로 UPDATE)
 public class MenuManageCard extends RoundPanel {
 
     public MenuManageCard(AdminMenu menu, MenuManagePanel panel) {

@@ -5,6 +5,8 @@ import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 
 // 모서리가 둥근 패널. 피그마의 radius 값을 그대로 넣으면 됨
+// Swing 기본 패널은 네모라서, paintComponent 에서 직접 둥근 사각형을 그림
+// 카드, 버튼 배경, 칩 등 둥근 모양은 전부 이 클래스를 사용
 public class RoundPanel extends JPanel {
 
     private final int radius;

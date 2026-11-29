@@ -6,6 +6,8 @@ import javax.swing.*;
 
 // [관리자] 주문 상세의 메뉴 한 줄. 크기 444 x 72
 // 왼쪽: 메뉴 그림 / 가운데: 이름 + 카테고리·옵션 / 오른쪽: 금액 + 단가 × 수량
+// 보여주는 값은 전부 OrderDetail (OrderDao.findItems 의 결과 한 줄)
+// 단가는 주문 당시 가격(order_item.price)이라 지금 메뉴 가격과 다를 수 있음
 public class OrderItemRow extends JPanel {
 
     // last: 마지막 줄이면 아래 선을 안 그림

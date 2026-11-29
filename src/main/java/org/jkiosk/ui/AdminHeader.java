@@ -5,6 +5,8 @@ import org.jkiosk.model.Admin;
 import javax.swing.*;
 
 // 관리자 창 맨 위 헤더 (로고 + "관리자" 배지 + 관리자 이름 + 비밀번호 변경 + 로그아웃)
+// 관리자 이름은 로그인 때 DB(admin.name)에서 가져온 값
+// 로그아웃 = 관리자 창만 닫기 (키오스크 창은 그대로)
 public class AdminHeader extends JPanel {
 
     public AdminHeader(Admin admin, JFrame frame) {

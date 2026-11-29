@@ -5,7 +5,11 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+// =====================================================================
 // 02 매장·포장 선택 화면
+// 고른 값("STORE" / "TAKEOUT")은 KioskFrame 이 기억했다가
+// 결제할 때 orders.order_type 칸에 저장됨 (OrderDao.save)
+// =====================================================================
 public class PlaceScreen extends JPanel {
 
     private final KioskFrame frame;

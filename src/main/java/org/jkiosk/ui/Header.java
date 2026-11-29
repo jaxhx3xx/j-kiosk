@@ -5,7 +5,10 @@ import com.formdev.flatlaf.FlatClientProperties;
 import javax.swing.*;
 import java.awt.*;
 
+// =====================================================================
 // 화면 맨 위 헤더 (로고 + 매장/포장 배지 + 처음으로 버튼). 여러 화면에서 같이 사용
+// 한 번 만들어두고 PlaceScreen, MenuScreen, CartScreen ... 에서 new Header(frame) 로 재사용
+// =====================================================================
 public class Header extends JPanel {
 
     private final JButton homeButton;

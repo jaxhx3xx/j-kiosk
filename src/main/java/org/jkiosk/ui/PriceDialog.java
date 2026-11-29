@@ -6,8 +6,13 @@ import org.jkiosk.model.AdminMenu;
 import javax.swing.*;
 import java.awt.*;
 
+// =====================================================================
 // [관리자] 가격 변경 팝업
 // "변경하기"를 누르면 입력한 가격을 확인하고 저장, "취소"를 누르면 그냥 닫힘
+// 이 창은 입력 확인만 하고 DB 에는 직접 안 씀
+// → MenuManagePanel.changePrice() 가 getNewPrice() 로 값을 받아서
+//   MenuDao.updatePrice() (UPDATE menu SET price = ? WHERE menu_id = ?) 실행
+// =====================================================================
 public class PriceDialog extends JDialog {
 
     private final JTextField priceField;
