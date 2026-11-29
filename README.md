@@ -9,8 +9,16 @@
 - 개발 기간: 2026.10.20 ~ 2026.11.29
 - 개발 인원: 1명 (기획, 디자인, DB 설계, 개발)
 
-<!-- TODO: 대표 화면 캡처나 GIF 1장 -->
-<!-- ![J의 키오스크](docs/screenshots/main.gif) -->
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/03_menu.png" width="220"></td>
+    <td align="center"><img src="docs/screenshots/a1_orders.png" width="540"></td>
+  </tr>
+  <tr>
+    <td align="center">키오스크 (손님)</td>
+    <td align="center">관리자</td>
+  </tr>
+</table>
 
 <br>
 
@@ -45,7 +53,7 @@
 | 메뉴 관리 | 가격 변경 |
 |:---:|:---:|
 | ![메뉴 관리](docs/screenshots/a2_menus.png) | ![가격 변경](docs/screenshots/a3_price.png) |
-
+| 비밀번호 변경 | 지금 비밀번호 확인 → 영문 + 숫자 8~20자 검사 → **새 솔트**로 다시 암호화해서 저장, 바꾸면 자동 로그아웃 |
 </details>
 
 <br>
@@ -139,10 +147,10 @@
 | 주문 저장 | `INSERT INTO orders` → `INSERT INTO order_item` (여러 줄) | **트랜잭션** (commit / rollback), 자동 생성 키 |
 | 대기번호 | `SELECT COUNT(*) FROM orders WHERE DATE(order_time) = CURDATE() AND order_id <= ?` | 날짜 함수, 집계 |
 | 관리자 로그인 | `SELECT ... FROM admin WHERE login_id = ?` | 해시 비교 |
+| 비밀번호 변경 | `UPDATE admin SET password_hash = ?, salt = ? WHERE admin_id = ?` | UPDATE, 솔트 재생성 |
 | 주문 목록 | `orders` **JOIN** `order_item` + `GROUP BY` + `SUM` + `ROW_NUMBER() OVER (...)` | JOIN, 집계, **윈도우 함수** |
 | 주문 상세 | `order_item` **JOIN** `menu` **JOIN** `category` | 3개 테이블 JOIN |
 | 메뉴 관리 | `menu` **JOIN** `category` / `UPDATE menu SET sold_out = ?` / `UPDATE menu SET price = ?` | JOIN, UPDATE |
-
 </details>
 
 <br>
