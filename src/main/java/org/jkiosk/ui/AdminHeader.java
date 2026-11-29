@@ -4,7 +4,7 @@ import org.jkiosk.model.Admin;
 
 import javax.swing.*;
 
-// 관리자 창 맨 위 헤더 (로고 + "관리자" 배지 + 관리자 이름 + 로그아웃)
+// 관리자 창 맨 위 헤더 (로고 + "관리자" 배지 + 관리자 이름 + 비밀번호 변경 + 로그아웃)
 public class AdminHeader extends JPanel {
 
     public AdminHeader(Admin admin, JFrame frame) {
@@ -39,18 +39,34 @@ public class AdminHeader extends JPanel {
         badge.add(badgeText);
         add(badge);
 
-        // ----- 오른쪽: 로그아웃 버튼 -----
+        // ----- 오른쪽 끝: 로그아웃 -----
         JButton logoutButton = Theme.outlineButton("로그아웃");
         int logoutWidth = logoutButton.getPreferredSize().width;
         logoutButton.setBounds(1000 - 24 - logoutWidth, 14, logoutWidth, 36);
         logoutButton.addActionListener(e -> frame.dispose());  // 로그아웃 = 관리자 창 닫기
         add(logoutButton);
 
-        // ----- 오른쪽: "관리자 (admin) 님" -----
+        // ----- 그 왼쪽: 비밀번호 변경 -----
+        JButton passwordButton = Theme.outlineButton("비밀번호 변경");
+        int passwordWidth = passwordButton.getPreferredSize().width;
+        passwordButton.setBounds(logoutButton.getX() - 8 - passwordWidth, 14, passwordWidth, 36);
+        passwordButton.addActionListener(e -> {
+            PasswordChangeDialog dialog = new PasswordChangeDialog(frame, admin);
+            dialog.setVisible(true);  // 팝업이 닫힐 때까지 여기서 기다림
+
+            // 바꿨으면 보안을 위해 로그아웃 → 새 비밀번호로 다시 로그인
+            if (dialog.isChanged()) {
+                JOptionPane.showMessageDialog(frame, "비밀번호를 바꿨어요.\n새 비밀번호로 다시 로그인해 주세요.");
+                frame.dispose();
+            }
+        });
+        add(passwordButton);
+
+        // ----- 그 왼쪽: "관리자 (admin) 님" -----
         JLabel nameLabel = Theme.label(admin.getName() + " (" + admin.getLoginId() + ") 님",
                 Theme.regular(14), Theme.SUB_TEXT);
         nameLabel.setHorizontalAlignment(SwingConstants.RIGHT);
-        nameLabel.setBounds(logoutButton.getX() - 12 - 300, 14, 300, 36);
+        nameLabel.setBounds(passwordButton.getX() - 12 - 300, 14, 300, 36);
         add(nameLabel);
     }
 }

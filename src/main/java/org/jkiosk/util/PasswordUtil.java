@@ -3,6 +3,7 @@ package org.jkiosk.util;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 
 // 비밀번호 암호화 (SHA-256 + 솔트)
 // DB에는 비밀번호를 그대로 저장하지 않고, 암호화한 값(해시)만 저장함
@@ -27,5 +28,20 @@ public class PasswordUtil {
             // SHA-256은 Java에 기본으로 들어 있어서 실제로는 일어나지 않음
             throw new RuntimeException(e);
         }
+    }
+
+    // 새 솔트 만들기: 예측할 수 없는 랜덤 16바이트 → 16진수 32글자 (DB salt 칸이 CHAR(32))
+    // 비밀번호를 바꿀 때마다 솔트도 새로 만들어서, 예전 해시와 전혀 다른 값이 되게 함
+    public static String newSalt() {
+        SecureRandom random = new SecureRandom();  // 보안용 랜덤 (일반 Random보다 예측하기 어려움)
+        byte[] bytes = new byte[16];
+        random.nextBytes(bytes);
+
+        // byte 16개 → 16진수 글자 32개
+        StringBuilder hex = new StringBuilder();
+        for (byte b : bytes) {
+            hex.append(String.format("%02x", b));
+        }
+        return hex.toString();
     }
 }
