@@ -27,8 +27,6 @@
 <details>
 <summary>키오스크 (손님) 화면 보기</summary>
 
-<!-- TODO: docs/screenshots 폴더에 캡처를 넣고 파일 이름 맞추기 -->
-
 | 시작 | 매장·포장 선택 | 메뉴 |
 |:---:|:---:|:---:|
 | ![시작](docs/screenshots/01_start.png) | ![매장·포장](docs/screenshots/02_place.png) | ![메뉴](docs/screenshots/03_menu.png) |
@@ -53,7 +51,7 @@
 | 메뉴 관리 | 가격 변경 |
 |:---:|:---:|
 | ![메뉴 관리](docs/screenshots/a2_menus.png) | ![가격 변경](docs/screenshots/a3_price.png) |
-| 비밀번호 변경 | 지금 비밀번호 확인 → 영문 + 숫자 8~20자 검사 → **새 솔트**로 다시 암호화해서 저장, 바꾸면 자동 로그아웃 |
+
 </details>
 
 <br>
@@ -86,6 +84,7 @@
 | 관리자 로그인 | 비밀번호를 **SHA-256 + 솔트**로 암호화해서 비교 · **5번 틀리면 30초 잠금** |
 | 주문 내역 | 날짜별 주문 목록, 주문 수 · 매출 요약, 주문 상세 (메뉴, 카테고리, 옵션, 금액) |
 | 메뉴 관리 | 메뉴별 품절 처리 / 판매 재개, 가격 변경 → 키오스크에 바로 반영 |
+| 비밀번호 변경 | 지금 비밀번호 확인 → 영문 + 숫자 8~20자 검사 → **새 솔트**로 다시 암호화해서 저장, 바꾸면 자동 로그아웃 |
 
 </details>
 
@@ -126,10 +125,10 @@
 - **1NF**: 한 칸에는 하나의 값만 저장했습니다. 옵션을 `"ICE,L,샷1"`처럼 한 칸에 몰아넣지 않고 `temp`, `size`, `shot`, `syrup` 칸으로 나눴고, 주문 하나에 메뉴가 여러 개면 `order_item`에 한 줄씩 저장합니다.
 - **2NF**: 모든 테이블의 기본키가 칸 하나라서 기본키의 일부에만 의존하는 칸이 없습니다. `order_item`도 `(order_id, menu_id)` 대신 `order_item_id`를 기본키로 두어, 같은 메뉴를 옵션만 다르게 여러 줄 담을 수 있습니다.
 - **3NF**: 기본키가 아닌 칸끼리 의존하지 않도록 나눴습니다.
-    - 카테고리 이름은 `menu`에 쓰지 않고 `category`로 분리했습니다.
-    - 메뉴 이름은 `order_item`에 쓰지 않고 `menu_id`로 연결했습니다.
-    - 매장/포장, 결제 수단, 주문 시간은 `orders`에만 저장합니다.
-    - **주문 총액**과 **대기번호**는 다른 칸으로 계산할 수 있어서 저장하지 않습니다.
+  - 카테고리 이름은 `menu`에 쓰지 않고 `category`로 분리했습니다.
+  - 메뉴 이름은 `order_item`에 쓰지 않고 `menu_id`로 연결했습니다.
+  - 매장/포장, 결제 수단, 주문 시간은 `orders`에만 저장합니다.
+  - **주문 총액**과 **대기번호**는 다른 칸으로 계산할 수 있어서 저장하지 않습니다.
 
 > `order_item.price`는 `menu.price`와 중복이 아닙니다. `menu.price`는 **지금 가격**이고, `order_item.price`는 **주문했을 때의 가격 + 옵션 추가금**입니다.
 > 관리자가 메뉴 가격을 바꿔도 이미 끝난 주문의 금액은 바뀌지 않도록 일부러 저장했습니다.
@@ -151,6 +150,7 @@
 | 주문 목록 | `orders` **JOIN** `order_item` + `GROUP BY` + `SUM` + `ROW_NUMBER() OVER (...)` | JOIN, 집계, **윈도우 함수** |
 | 주문 상세 | `order_item` **JOIN** `menu` **JOIN** `category` | 3개 테이블 JOIN |
 | 메뉴 관리 | `menu` **JOIN** `category` / `UPDATE menu SET sold_out = ?` / `UPDATE menu SET price = ?` | JOIN, UPDATE |
+
 </details>
 
 <br>
@@ -166,7 +166,8 @@ j-kiosk
 │   ├── schema.sql                # DB 샘플: 테이블 5개 (실행하면 DB를 새로 만듦)
 │   └── data.sql                  # DB 샘플: 카테고리, 메뉴 12개, 관리자 계정
 ├── docs
-│   └── erd.png                   # ERD
+│   ├── erd.png                   # ERD
+│   └── screenshots               # README 화면 캡처
 └── src/main
     ├── java/org/jkiosk
     │   ├── Main.java             # 프로그램 시작
@@ -184,7 +185,7 @@ j-kiosk
     │   │   ├── CategoryDao.java
     │   │   ├── MenuDao.java      # 메뉴 조회, 품절 / 가격 변경
     │   │   ├── OrderDao.java     # 주문 저장 (트랜잭션), 대기번호, 주문 내역 (JOIN)
-    │   │   └── AdminDao.java     # 관리자 로그인
+    │   │   └── AdminDao.java     # 관리자 로그인, 비밀번호 변경
     │   └── ui                    # 화면
     │       ├── KioskFrame.java       # 키오스크 창 + 화면 전환 (CardLayout)
     │       ├── StartScreen.java      # 01 시작
@@ -198,6 +199,7 @@ j-kiosk
     │       ├── AdminLoginDialog.java # 관리자 로그인
     │       ├── AdminFrame.java       # 관리자 창 (주문 내역 / 메뉴 관리 탭)
     │       ├── OrderHistoryPanel.java, MenuManagePanel.java, PriceDialog.java
+│       ├── PasswordChangeDialog.java # 비밀번호 변경
     │       └── ...                   # Theme, Header, 카드 등 공통 부품
     └── resources
         ├── images
@@ -269,5 +271,4 @@ IntelliJ에서 프로젝트를 열고 Maven 라이브러리를 불러온 뒤 `Ma
 
 ## 👤 만든 사람
 
-<!-- TODO: 이름 등 원하는 정보 -->
 [@jaxhx3xx](https://github.com/jaxhx3xx)
